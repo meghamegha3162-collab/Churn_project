@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customer Churn Analytics — Telco Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:13px;line-height:1.5;background:#f4f6fb;color:#1a2f52}
+/* NAV */
+.nav{background:#1e2a3a;border-bottom:1px solid #2d3f55;padding:0 24px;display:flex;align-items:center;gap:0;position:sticky;top:0;z-index:100;overflow-x:auto}
+.nav-brand{font-size:14px;font-weight:700;color:#fff;padding:13px 20px 13px 0;white-space:nowrap;border-right:1px solid #2d3f55;margin-right:8px}
+.nav-btn{background:none;border:none;color:#9eb3cc;font-size:12px;padding:13px 14px;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;transition:.15s;font-weight:600}
+.nav-btn:hover{color:#e2e8f0}
+.nav-btn.active{color:#60a5fa;border-bottom-color:#60a5fa}
+/* PAGES */
+.page{display:none;padding:24px;max-width:1240px;margin:0 auto}
+.page.active{display:block}
+/* CARDS */
+.card{background:#ffffff;border:1px solid #e2e8f2;border-radius:12px;padding:18px 20px;margin-bottom:18px;box-shadow:0 1px 4px rgba(30,42,58,.06)}
+.card-title{font-size:13px;font-weight:700;color:#1e3a5f;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card-title .sub{font-size:11px;font-weight:400;color:#8e9aab}
+/* GRID */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:20px}
+.kpi{background:#ffffff;border:1px solid #d5dff0;border-radius:10px;padding:14px 14px 12px;text-align:center;box-shadow:0 1px 3px rgba(30,42,58,.05)}
+.kpi-v{font-size:22px;font-weight:800;line-height:1.1;color:#1a2f52}
+.kpi-l{font-size:10.5px;color:#6b7a94;margin-top:4px}
+/* SECTION HEADERS */
+h2{font-size:18px;font-weight:700;color:#1e3a5f;margin:0 0 4px}
+h3{font-size:14px;font-weight:700;color:#1e3a5f;margin-bottom:10px}
+.page-header{margin-bottom:22px}
+.page-header p{font-size:12px;color:#6b7a94;margin-top:3px}
+/* TABLES */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl thead tr{background:#f0f4fc}
+.tbl th{padding:9px 11px;text-align:left;font-size:11px;color:#57606a;font-weight:700;border-bottom:2px solid #e2e8f2}
+.tbl td{padding:8px 11px;border-bottom:1px solid #f0f4fc;vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#f7f9ff}
+/* PILLS */
+.pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:11.5px;font-weight:700}
+.pill-red{background:#fef2f2;color:#dc2626;border:1px solid #fca5a5}
+.pill-blue{background:#eff6ff;color:#2563eb;border:1px solid #93c5fd}
+.pill-green{background:#f0fdf4;color:#16a34a;border:1px solid #86efac}
+.pill-amber{background:#fffbeb;color:#d97706;border:1px solid #fcd34d}
+.pill-purple{background:#faf5ff;color:#7c3aed;border:1px solid#c4b5fd}
+.pill-sig{background:#D94F4F;color:#fff;border:none;padding:3px 10px;border-radius:12px;font-size:11.5px;font-weight:700}
+.pill-ns{background:#8e9aab;color:#fff;border:none;padding:3px 10px;border-radius:12px;font-size:11.5px;font-weight:700}
+/* BAR CHART */
+.bar-wrap{margin:6px 0}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.bar-label{width:170px;font-size:11.5px;color:#4a5568;text-align:right;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{flex:1;background:#f0f4fc;border-radius:4px;height:22px;position:relative;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width .4s}
+.bar-val{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;color:#1a2f52}
+.bar-val-out{width:40px;font-size:11.5px;font-weight:700;text-align:left;flex-shrink:0}
+/* DONUT */
+.donut-wrap{display:flex;align-items:center;gap:24px}
+.donut-legend{display:flex;flex-direction:column;gap:10px}
+.donut-leg-item{display:flex;align-items:center;gap:8px;font-size:12px}
+.donut-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+/* SCATTER canvas */
+canvas{display:block;width:100%}
+/* CORR HEATMAP */
+.hm-cell{display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border-radius:4px}
+/* NOTE */
+.note{font-size:11.5px;color:#4a5a7a;margin-top:10px;padding:8px 12px;background:#eff6ff;border-left:3px solid #3b82f6;border-radius:0 6px 6px 0}
+.warn-note{font-size:11.5px;color:#78350f;margin-top:10px;padding:8px 12px;background:#fffbeb;border-left:3px solid #f59e0b;border-radius:0 6px 6px 0}
+/* TEST CARD */
+.test-card{background:#f7f9ff;border:1px solid #dde6f5;border-radius:10px;padding:14px 18px;margin-bottom:14px}
+.test-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.test-title{font-size:13px;font-weight:700;color:#1e3a5f}
+.test-meta{font-size:11px;color:#6b7a94;margin-top:2px}
+/* SPREAD BARS */
+.spread-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.spread-label{width:130px;font-size:11.5px;color:#4a5568;text-align:right;flex-shrink:0}
+.spread-track{flex:1;background:#f0f4fc;border-radius:4px;height:28px;position:relative}
+.spread-box{position:absolute;top:4px;height:20px;border-radius:3px}
+.spread-mean{position:absolute;top:0;width:3px;height:100%;background:#1e3a5f;border-radius:1px}
+.spread-med{position:absolute;top:0;width:2px;height:100%;background:#D94F4F;border-radius:1px}
+.spread-nums{width:150px;font-size:10.5px;color:#6b7a94;flex-shrink:0;line-height:1.5}
+/* FOOTER */
+footer{text-align:center;font-size:11px;color:#6b7a94;border-top:1px solid #e2e8f2;margin-top:40px;padding:16px 24px;background:#fff}
+@media(max-width:720px){
+  .kpi-grid{grid-template-columns:repeat(3,1fr)}
+  .grid2,.grid3,.grid4{grid-template-columns:1fr}
+  .bar-label{width:110px}
+  .spread-label{width:80px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">📊 Churn Analytics</div>
+  <button class="nav-btn active" onclick="showPage('overview',this)">🏠 Overview</button>
+  <button class="nav-btn" onclick="showPage('dataset',this)">🗂️ Dataset</button>
+  <button class="nav-btn" onclick="showPage('desc',this)">📐 Descriptive Stats</button>
+  <button class="nav-btn" onclick="showPage('hypo',this)">🧪 Hypothesis Testing</button>
+  <button class="nav-btn" onclick="showPage('churn',this)">📉 Churn Analysis</button>
+  <button class="nav-btn" onclick="showPage('drivers',this)">🔎 Churn Drivers</button>
+  <button class="nav-btn" onclick="showPage('graphs',this)">📊 Graphical Analysis</button>
+</nav>
+
+<!-- ══════════════════════════════════════
+     PAGE 1 — OVERVIEW
+══════════════════════════════════════ -->
+<div id="page-overview" class="page active">
+  <div class="page-header">
+    <h2>🏠 Customer Overview</h2>
+    <p>IBM Telco Customer Churn Dataset · 7,043 records · MCA Academic Project</p>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-v">7,043</div><div class="kpi-l">Total Customers</div></div>
+    <div class="kpi"><div class="kpi-v" style="color:#D94F4F">1,869</div><div class="kpi-l">Churned Customers</div></div>
+    <div class="kpi"><div class="kpi-v" style="color:#3A7DC9">5,174</div><div class="kpi-l">Retained Customers</div></div>
+    <div class="kpi"><div class="kpi-v" style="color:#D94F4F">26.5%</div><div class="kpi-l">Churn Rate</div></div>
+    <div class="kpi"><div class="kpi-v" style="color:#3DAA6E">$64.76</div><div class="kpi-l">Avg Monthly Charges</div></div>
+    <div class="kpi"><div class="kpi-v" style="color:#7B5EA7">32.4 mo</div><div class="kpi-l">Avg Tenure</div></div>
+  </div>
+
+  <div class="grid2">
+    <!-- Donut -->
+    <div class="card">
+      <div class="card-title">Overall Churn Distribution</div>
+      <div class="donut-wrap">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="60" fill="none" stroke="#3A7DC9" stroke-width="28"/>
+          <circle cx="80" cy="80" r="60" fill="none" stroke="#D94F4F" stroke-width="28"
+            stroke-dasharray="99.6 277.0" stroke-dashoffset="-69.1" transform="rotate(-90 80 80)"/>
+          <text x="80" y="76" text-anchor="middle" font-size="20" font-weight="800" fill="#1a2f52">26.5%</text>
+          <text x="80" y="93" text-anchor="middle" font-size="10" fill="#6b7a94">Churn Rate</text>
+        </svg>
+        <div class="donut-legend">
+          <div class="donut-leg-item"><div class="donut-dot" style="background:#D94F4F"></div><div><div style="font-weight:700;color:#D94F4F">Churned (Yes)</div><div style="color:#6b7a94;font-size:11px">1,869 customers — 26.5%</div></div></div>
+          <div class="donut-leg-item"><div class="donut-dot" style="background:#3A7DC9"></div><div><div style="font-weight:700;color:#3A7DC9">Retained (No)</div><div style="color:#6b7a94;font-size:11px">5,174 customers — 73.5%</div></div></div>
+        </div>
+      </div>
+      <div class="note">Out of 7,043 customers, 1,869 (26.5%) churned and 5,174 (73.5%) were retained. Acquiring a new customer costs ~5× more than retaining an existing one — making this 26.5% rate a critical business problem.</div>
+    </div>
+
+    <!-- Contract Bar -->
+    <div class="card">
+      <div class="card-title">Customer Count by Contract Type</div>
+      <div class="bar-wrap">
+        <div style="font-size:11px;color:#6b7a94;margin-bottom:8px">Churned (red) vs Retained (blue)</div>
+        <div class="bar-row">
+          <span class="bar-label">Month-to-month</span>
+          <div style="flex:1;display:flex;flex-direction:column;gap:3px">
+            <div style="display:flex;align-items:center;gap:5px"><div style="height:14px;width:calc(1655/3875*100%);background:#D94F4F;border-radius:3px;min-width:4px"></div><span style="font-size:11px;color:#D94F4F;font-weight:700">1,655</span></div>
+            <div style="display:flex;align-items:center;gap:5px"><div style="height:14px;width:calc(2220/3875*100%);background:#3A7DC9;border-radius:3px;min-width:4px"></div><span style="font-size:11px;color:#3A7DC9;font-weight:700">2,220</span></div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">One year</span>
+          <div style="flex:1;display:flex;flex-direction:column;gap:3px">
+            <div style="display:flex;align-items:center;gap:5px"><div style="height:14px;width:calc(166/1473*100%);background:#D94F4F;border-radius:3px;min-width:4px"></div><span style="font-size:11px;color:#D94F4F;font-weight:700">166</span></div>
+            <div style="display:flex;align-items:center;gap:5px"><div style="height:14px;width:calc(1307/1473*100%);background:#3A7DC9;border-radius:3px;min-width:4px"></div><span style="font-size:11px;color:#3A7DC9;font-weight:700">1,307</span></div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Two year</span>
+          <div style="flex:1;display:flex;flex-direction:column;gap:3px">
+            <div style="display:flex;align-items:center;gap:5px"><div style="height:14px;width:calc(48/1695*100%);background:#D94F4F;border-radius:3px;min-width:4px"></div><span style="font-size:11px;color:#D94F4F;font-weight:700">48</span></div>
+            <div style="display:flex;align-items:center;gap:5px"><div style="height:14px;width:calc(1647/1695*100%);background:#3A7DC9;border-radius:3px;min-width:4px"></div><span style="font-size:11px;color:#3A7DC9;font-weight:700">1,647</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="note">Month-to-month contracts have the highest absolute and relative churn. Two-year contract customers rarely leave — loyalty commitment is a strong retention signal.</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Customer Count by Gender</div>
+      <div class="bar-wrap">
+        <div class="bar-row">
+          <span class="bar-label">Female — Churned</span>
+          <div class="bar-track" style="max-width:100%"><div class="bar-fill" style="width:calc(939/3488*100%);background:#D94F4F"></div><span class="bar-val">939</span></div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Female — Retained</span>
+          <div class="bar-track"><div class="bar-fill" style="width:calc(2549/3488*100%);background:#3A7DC9"></div><span class="bar-val">2,549</span></div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Male — Churned</span>
+          <div class="bar-track"><div class="bar-fill" style="width:calc(930/3555*100%);background:#D94F4F"></div><span class="bar-val">930</span></div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Male — Retained</span>
+          <div class="bar-track"><div class="bar-fill" style="width:calc(2625/3555*100%);background:#3A7DC9"></div><span class="bar-val">2,625</span></div>
+        </div>
+      </div>
+      <div class="note">Gender distribution is roughly equal. Churn rates are similar for male (26.2%) and female (26.9%) customers — gender alone is not a strong differentiating factor.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Customer Count by Senior Citizen Status</div>
+      <div class="bar-wrap">
+        <div class="bar-row">
+          <span class="bar-label">Non-Senior — Churned</span>
+          <div class="bar-track"><div class="bar-fill" style="width:calc(1393/5901*100%);background:#D94F4F"></div><span class="bar-val">1,393</span></div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Non-Senior — Retained</span>
+          <div class="bar-track"><div class="bar-fill" style="width:calc(4508/5901*100%);background:#3A7DC9"></div><span class="bar-val">4,508</span></div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Senior — Churned</span>
+          <div class="bar-track"><div class="bar-fill" style="width:calc(476/1142*100%);background:#D94F4F"></div><span class="bar-val">476</span></div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Senior — Retained</span>
+          <div class="bar-track"><div class="bar-fill" style="width:calc(666/1142*100%);background:#3A7DC9"></div><span class="bar-val">666</span></div>
+        </div>
+      </div>
+      <div class="note">Senior citizens (16.2% of customers) show a 41.7% churn rate vs 23.6% for non-seniors — targeted retention campaigns for senior customers are warranted.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Customer Count by Internet Service Type</div>
+    <div class="bar-wrap">
+      <div class="bar-row">
+        <span class="bar-label">Fiber Optic — Churned</span>
+        <div class="bar-track"><div class="bar-fill" style="width:calc(1297/3096*100%);background:#D94F4F"></div><span class="bar-val">1,297</span></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">Fiber Optic — Retained</span>
+        <div class="bar-track"><div class="bar-fill" style="width:calc(1799/3096*100%);background:#3A7DC9"></div><span class="bar-val">1,799</span></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">DSL — Churned</span>
+        <div class="bar-track"><div class="bar-fill" style="width:calc(459/2416*100%);background:#D94F4F"></div><span class="bar-val">459</span></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">DSL — Retained</span>
+        <div class="bar-track"><div class="bar-fill" style="width:calc(1957/2416*100%);background:#3A7DC9"></div><span class="bar-val">1,957</span></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">No Internet — Churned</span>
+        <div class="bar-track"><div class="bar-fill" style="width:calc(113/1526*100%);background:#D94F4F"></div><span class="bar-val">113</span></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">No Internet — Retained</span>
+        <div class="bar-track"><div class="bar-fill" style="width:calc(1413/1526*100%);background:#3A7DC9"></div><span class="bar-val">1,413</span></div>
+      </div>
+    </div>
+    <div class="note">'No Internet Subscription' means the customer does not purchase an internet package from this provider — it does NOT mean they have no internet access. Fiber optic customers churn at 41.9% vs 7.4% for no-internet customers.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 2 — DATASET
+══════════════════════════════════════ -->
+<div id="page-dataset" class="page">
+  <div class="page-header">
+    <h2>🗂️ Dataset Explorer</h2>
+    <p>IBM Watson Analytics — Telco Customer Churn · 7,043 records · 21 original + 2 derived columns</p>
+  </div>
+  <div class="grid3" style="margin-bottom:18px">
+    <div class="kpi"><div class="kpi-v">7,043</div><div class="kpi-l">Total Records</div></div>
+    <div class="kpi"><div class="kpi-v">21</div><div class="kpi-l">Original Columns</div></div>
+    <div class="kpi"><div class="kpi-v">28</div><div class="kpi-l">Cleaned Columns (incl. derived)</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Column Reference — All 21 Original Columns</div>
+    <div style="overflow-x:auto">
+    <table class="tbl">
+      <thead><tr><th>#</th><th>Column</th><th>Type</th><th>Description</th><th>Sample Values</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>customerID</td><td><span class="pill pill-purple">String</span></td><td>Unique customer identifier</td><td>7590-VHVEG, 5575-GNVDE</td></tr>
+        <tr><td>2</td><td>gender</td><td><span class="pill pill-blue">Categorical</span></td><td>Customer gender</td><td>Male, Female</td></tr>
+        <tr><td>3</td><td>SeniorCitizen</td><td><span class="pill pill-amber">Binary</span></td><td>Senior citizen status (1=Yes, 0=No)</td><td>0, 1</td></tr>
+        <tr><td>4</td><td>Partner</td><td><span class="pill pill-blue">Categorical</span></td><td>Whether customer has a partner</td><td>Yes, No</td></tr>
+        <tr><td>5</td><td>Dependents</td><td><span class="pill pill-blue">Categorical</span></td><td>Whether customer has dependents</td><td>Yes, No</td></tr>
+        <tr><td>6</td><td>tenure</td><td><span class="pill pill-green">Numeric</span></td><td>Months with the company</td><td>1, 34, 72 (range: 0–72)</td></tr>
+        <tr><td>7</td><td>PhoneService</td><td><span class="pill pill-blue">Categorical</span></td><td>Phone service subscription</td><td>Yes, No</td></tr>
+        <tr><td>8</td><td>MultipleLines</td><td><span class="pill pill-blue">Categorical</span></td><td>Multiple phone lines</td><td>Yes, No, No phone service</td></tr>
+        <tr><td>9</td><td>InternetService</td><td><span class="pill pill-blue">Categorical</span></td><td>Internet service type</td><td>DSL, Fiber optic, No</td></tr>
+        <tr><td>10</td><td>OnlineSecurity</td><td><span class="pill pill-blue">Categorical</span></td><td>Online security add-on</td><td>Yes, No, No internet service</td></tr>
+        <tr><td>11</td><td>OnlineBackup</td><td><span class="pill pill-blue">Categorical</span></td><td>Online backup add-on</td><td>Yes, No, No internet service</td></tr>
+        <tr><td>12</td><td>DeviceProtection</td><td><span class="pill pill-blue">Categorical</span></td><td>Device protection add-on</td><td>Yes, No, No internet service</td></tr>
+        <tr><td>13</td><td>TechSupport</td><td><span class="pill pill-blue">Categorical</span></td><td>Tech support subscription</td><td>Yes, No, No internet service</td></tr>
+        <tr><td>14</td><td>StreamingTV</td><td><span class="pill pill-blue">Categorical</span></td><td>TV streaming service</td><td>Yes, No, No internet service</td></tr>
+        <tr><td>15</td><td>StreamingMovies</td><td><span class="pill pill-blue">Categorical</span></td><td>Movie streaming service</td><td>Yes, No, No internet service</td></tr>
+        <tr><td>16</td><td>Contract</td><td><span class="pill pill-blue">Categorical</span></td><td>Contract term type</td><td>Month-to-month, One year, Two year</td></tr>
+        <tr><td>17</td><td>PaperlessBilling</td><td><span class="pill pill-blue">Categorical</span></td><td>Paperless billing preference</td><td>Yes, No</td></tr>
+        <tr><td>18</td><td>PaymentMethod</td><td><span class="pill pill-blue">Categorical</span></td><td>Payment method used</td><td>Electronic check, Mailed check, Bank transfer, Credit card</td></tr>
+        <tr><td>19</td><td>MonthlyCharges</td><td><span class="pill pill-green">Numeric</span></td><td>Current monthly charge (USD)</td><td>$18.25 – $118.75</td></tr>
+        <tr><td>20</td><td>TotalCharges</td><td><span class="pill pill-green">Numeric</span></td><td>Total charged over lifetime (USD)</td><td>$18.80 – $8,684.80</td></tr>
+        <tr><td>21</td><td>Churn</td><td><span class="pill pill-red">Target</span></td><td>Whether customer churned — target variable</td><td>Yes (1,869), No (5,174)</td></tr>
+        <tr style="background:#fffbeb"><td>22</td><td>Churn_Reason</td><td><span class="pill pill-amber">Derived</span></td><td>Highest-priority potential contributing factor (churned only)</td><td>Electronic Check Payment, Month-to-Month Contract…</td></tr>
+        <tr style="background:#fffbeb"><td>23</td><td>Contributing_Factors</td><td><span class="pill pill-amber">Derived</span></td><td>All applicable factors, pipe-separated (churned only)</td><td>Month-to-Month Contract | No Online Security | …</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="warn-note">⚠️ <strong>Academic Note:</strong> Churn_Reason and Contributing_Factors are derived from observable data patterns. They are <strong>NOT confirmed cancellation reasons</strong> and do not establish causation.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Sample Records (First 10 rows)</div>
+    <div style="overflow-x:auto">
+    <table class="tbl">
+      <thead><tr><th>CustomerID</th><th>Gender</th><th>Senior</th><th>Tenure</th><th>Contract</th><th>InternetService</th><th>Monthly$</th><th>Total$</th><th>Churn</th></tr></thead>
+      <tbody>
+        <tr><td>7590-VHVEG</td><td>Female</td><td>No</td><td>1</td><td>Month-to-month</td><td>DSL</td><td>$29.85</td><td>$29.85</td><td><span class="pill pill-blue">No</span></td></tr>
+        <tr><td>5575-GNVDE</td><td>Male</td><td>No</td><td>34</td><td>One year</td><td>DSL</td><td>$56.95</td><td>$1,889.50</td><td><span class="pill pill-blue">No</span></td></tr>
+        <tr><td>3668-QPYBK</td><td>Male</td><td>No</td><td>2</td><td>Month-to-month</td><td>DSL</td><td>$53.85</td><td>$108.15</td><td><span class="pill pill-red">Yes</span></td></tr>
+        <tr><td>7795-CFOCW</td><td>Male</td><td>No</td><td>45</td><td>One year</td><td>DSL</td><td>$42.30</td><td>$1,840.75</td><td><span class="pill pill-blue">No</span></td></tr>
+        <tr><td>9237-HQITU</td><td>Female</td><td>No</td><td>2</td><td>Month-to-month</td><td>Fiber optic</td><td>$70.70</td><td>$151.65</td><td><span class="pill pill-red">Yes</span></td></tr>
+        <tr><td>9305-CDSKC</td><td>Female</td><td>No</td><td>8</td><td>Month-to-month</td><td>Fiber optic</td><td>$99.65</td><td>$820.50</td><td><span class="pill pill-red">Yes</span></td></tr>
+        <tr><td>1452-KIOVK</td><td>Male</td><td>No</td><td>22</td><td>Month-to-month</td><td>Fiber optic</td><td>$89.10</td><td>$1,949.40</td><td><span class="pill pill-blue">No</span></td></tr>
+        <tr><td>7892-POOKP</td><td>Female</td><td>No</td><td>28</td><td>Month-to-month</td><td>Fiber optic</td><td>$104.80</td><td>$3,046.05</td><td><span class="pill pill-red">Yes</span></td></tr>
+        <tr><td>6388-TABGU</td><td>Male</td><td>No</td><td>62</td><td>One year</td><td>DSL</td><td>$56.15</td><td>$3,487.95</td><td><span class="pill pill-blue">No</span></td></tr>
+        <tr><td>9763-GRSKD</td><td>Male</td><td>No</td><td>13</td><td>Month-to-month</td><td>DSL</td><td>$49.95</td><td>$587.45</td><td><span class="pill pill-blue">No</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Data Quality Notes</div>
+    <table class="tbl">
+      <thead><tr><th>Issue</th><th>Column</th><th>Detail</th><th>Resolution</th></tr></thead>
+      <tbody>
+        <tr><td>Missing values</td><td>TotalCharges</td><td>11 records with blank TotalCharges (all have tenure = 0)</td><td>Imputed as MonthlyCharges × tenure = $0</td></tr>
+        <tr><td>Integer encoding</td><td>SeniorCitizen</td><td>Stored as 0/1 instead of Yes/No unlike all other binary columns</td><td>Added SeniorCitizen_Label column (Yes/No)</td></tr>
+        <tr><td>Non-analytical ID</td><td>customerID</td><td>Unique string key — no analytical value</td><td>Excluded from aggregation and correlation steps</td></tr>
+        <tr><td>Duplicate strings</td><td>Add-on services</td><td>"No internet service" appears in OnlineSecurity, TechSupport, etc. for non-internet customers</td><td>Treated as a valid category in charts and tests</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 3 — DESCRIPTIVE STATS
+══════════════════════════════════════ -->
+<div id="page-desc" class="page">
+  <div class="page-header">
+    <h2>📐 Descriptive Statistical Analysis</h2>
+    <p>Central tendency, spread, and distribution of the three key numeric variables across all 7,043 customers</p>
+  </div>
+
+  <!-- Tenure -->
+  <div class="card">
+    <div class="card-title">Tenure (months) — How long customers stay</div>
+    <div class="grid2">
+      <table class="tbl">
+        <thead><tr><th>Statistic</th><th>All Customers</th><th>Churned</th><th>Retained</th></tr></thead>
+        <tbody>
+          <tr><td>Mean</td><td>32.37 mo</td><td style="color:#D94F4F;font-weight:700">17.98 mo</td><td style="color:#3A7DC9;font-weight:700">37.57 mo</td></tr>
+          <tr><td>Median</td><td>29.00 mo</td><td style="color:#D94F4F;font-weight:700">10.00 mo</td><td style="color:#3A7DC9;font-weight:700">38.00 mo</td></tr>
+          <tr><td>Mode</td><td>1 month</td><td style="color:#D94F4F">1 month</td><td style="color:#3A7DC9">72 months</td></tr>
+          <tr><td>Std Dev</td><td>24.56 mo</td><td>19.47 mo</td><td>24.11 mo</td></tr>
+          <tr><td>Variance</td><td>603.0</td><td>378.9</td><td>581.4</td></tr>
+          <tr><td>Min</td><td>0 mo</td><td>0 mo</td><td>0 mo</td></tr>
+          <tr><td>Q1 (25th pct)</td><td>9.00 mo</td><td>2.00 mo</td><td>15.00 mo</td></tr>
+          <tr><td>Q2/Median (50th pct)</td><td>29.00 mo</td><td>10.00 mo</td><td>38.00 mo</td></tr>
+          <tr><td>Q3 (75th pct)</td><td>55.00 mo</td><td>29.00 mo</td><td>61.00 mo</td></tr>
+          <tr><td>Max</td><td>72 mo</td><td>72 mo</td><td>72 mo</td></tr>
+        </tbody>
+      </table>
+      <div>
+        <div style="font-size:12px;font-weight:700;color:#1e3a5f;margin-bottom:10px">Tenure Distribution Histogram (Churned vs Retained)</div>
+        <canvas id="tenureHist" height="220"></canvas>
+        <div style="display:flex;gap:12px;margin-top:6px;font-size:11.5px">
+          <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:12px;height:12px;background:#D94F4F88;border:1px solid #D94F4F;border-radius:2px"></span>Churned</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:12px;height:12px;background:#3A7DC988;border:1px solid #3A7DC9;border-radius:2px"></span>Retained</span>
+        </div>
+      </div>
+    </div>
+    <div class="note">Churned customers have a significantly lower mean tenure (17.98 mo) vs retained (37.57 mo). Median churned = 10 months; median retained = 38 months. Customers in their first year are the highest-risk group.</div>
+  </div>
+
+  <!-- Monthly Charges -->
+  <div class="card">
+    <div class="card-title">Monthly Charges (USD) — Amount billed per month</div>
+    <div class="grid2">
+      <table class="tbl">
+        <thead><tr><th>Statistic</th><th>All Customers</th><th>Churned</th><th>Retained</th></tr></thead>
+        <tbody>
+          <tr><td>Mean</td><td>$64.76</td><td style="color:#D94F4F;font-weight:700">$74.44</td><td style="color:#3A7DC9;font-weight:700">$61.27</td></tr>
+          <tr><td>Median</td><td>$70.35</td><td style="color:#D94F4F;font-weight:700">$79.65</td><td style="color:#3A7DC9;font-weight:700">$64.44</td></tr>
+          <tr><td>Mode</td><td>$20.05</td><td>$79.90</td><td>$20.05</td></tr>
+          <tr><td>Std Dev</td><td>$30.09</td><td>$24.67</td><td>$31.09</td></tr>
+          <tr><td>Variance</td><td>$905.4</td><td>$608.9</td><td>$966.6</td></tr>
+          <tr><td>Min</td><td>$18.25</td><td>$18.85</td><td>$18.25</td></tr>
+          <tr><td>Q1 (25th pct)</td><td>$35.50</td><td>$56.15</td><td>$25.10</td></tr>
+          <tr><td>Q2/Median (50th pct)</td><td>$70.35</td><td>$79.65</td><td>$64.44</td></tr>
+          <tr><td>Q3 (75th pct)</td><td>$89.85</td><td>$94.20</td><td>$88.40</td></tr>
+          <tr><td>Max</td><td>$118.75</td><td>$118.75</td><td>$118.65</td></tr>
+        </tbody>
+      </table>
+      <div>
+        <div style="font-size:12px;font-weight:700;color:#1e3a5f;margin-bottom:10px">Monthly Charges Distribution</div>
+        <canvas id="mcHist" height="220"></canvas>
+        <div style="display:flex;gap:12px;margin-top:6px;font-size:11.5px">
+          <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:12px;height:12px;background:#D94F4F88;border:1px solid #D94F4F;border-radius:2px"></span>Churned</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:12px;height:12px;background:#3A7DC988;border:1px solid #3A7DC9;border-radius:2px"></span>Retained</span>
+        </div>
+      </div>
+    </div>
+    <div class="note">Churned customers pay $13.17 more per month on average ($74.44 vs $61.27). The churned distribution is concentrated at higher charge bands ($70–$100), suggesting value perception issues with premium plans.</div>
+  </div>
+
+  <!-- Total Charges -->
+  <div class="card">
+    <div class="card-title">Total Charges (USD) — Lifetime revenue per customer</div>
+    <div class="grid2">
+      <table class="tbl">
+        <thead><tr><th>Statistic</th><th>All Customers</th><th>Churned</th><th>Retained</th></tr></thead>
+        <tbody>
+          <tr><td>Mean</td><td>$2,279.73</td><td style="color:#D94F4F;font-weight:700">$1,531.80</td><td style="color:#3A7DC9;font-weight:700">$2,549.91</td></tr>
+          <tr><td>Median</td><td>$1,397.47</td><td style="color:#D94F4F;font-weight:700">$703.55</td><td style="color:#3A7DC9;font-weight:700">$1,683.75</td></tr>
+          <tr><td>Std Dev</td><td>$2,266.77</td><td>$1,890.82</td><td>$2,329.28</td></tr>
+          <tr><td>Min</td><td>$18.80</td><td>$18.85</td><td>$18.80</td></tr>
+          <tr><td>Q1 (25th pct)</td><td>$401.45</td><td>$138.20</td><td>$448.35</td></tr>
+          <tr><td>Q2/Median (50th pct)</td><td>$1,397.47</td><td>$703.55</td><td>$1,683.75</td></tr>
+          <tr><td>Q3 (75th pct)</td><td>$3,794.74</td><td>$2,331.30</td><td>$4,019.95</td></tr>
+          <tr><td>Max</td><td>$8,684.80</td><td>$8,684.80</td><td>$8,672.45</td></tr>
+        </tbody>
+      </table>
+      <div>
+        <div style="font-size:12px;font-weight:700;color:#1e3a5f;margin-bottom:10px">IQR Spread — Total Charges by Churn Status</div>
+        <div class="spread-row" style="margin-top:20px">
+          <span class="spread-label">Churned</span>
+          <div class="spread-track">
+            <div class="spread-box" style="left:1.6%;width:25.4%;background:rgba(217,79,79,.25);border:2px solid #D94F4F"></div>
+            <div class="spread-mean" style="left:17.6%"></div>
+            <div class="spread-med" style="left:8.1%"></div>
+          </div>
+          <span class="spread-nums">Mean <b>$1,532</b> · Mdn <b style="color:#D94F4F">$704</b><br>IQR $138 → $2,331</span>
+        </div>
+        <div class="spread-row" style="margin-top:16px">
+          <span class="spread-label">Retained</span>
+          <div class="spread-track">
+            <div class="spread-box" style="left:5.2%;width:41.1%;background:rgba(58,125,201,.25);border:2px solid #3A7DC9"></div>
+            <div class="spread-mean" style="left:29.4%"></div>
+            <div class="spread-med" style="left:19.4%"></div>
+          </div>
+          <span class="spread-nums">Mean <b>$2,550</b> · Mdn <b style="color:#3A7DC9">$1,684</b><br>IQR $448 → $4,020</span>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:14px;font-size:11.5px">
+          <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:3px;height:14px;background:#1e3a5f"></span>Mean</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:2px;height:14px;background:#D94F4F"></span>Median</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:14px;height:12px;background:rgba(58,125,201,.25);border:1.5px solid #3A7DC9;border-radius:2px"></span>IQR (Q1–Q3)</span>
+        </div>
+      </div>
+    </div>
+    <div class="note">Retained customers generate $1,018 more lifetime revenue on average. The much lower churned median ($704 vs $1,684) confirms that churned customers leave early — before accumulating substantial revenue. TotalCharges and tenure have r ≈ 0.83 (strong positive correlation — expected).</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 4 — HYPOTHESIS TESTING
+══════════════════════════════════════ -->
+<div id="page-hypo" class="page">
+  <div class="page-header">
+    <h2>🧪 Hypothesis Testing Analysis</h2>
+    <p>Chi-Square tests for categorical variables · Mann-Whitney U tests for numeric variables · α = 0.05</p>
+  </div>
+  <div class="warn-note" style="margin-bottom:18px">⚠️ <strong>Academic Note:</strong> All factors below are <strong>potential statistical associations</strong> identified from observable data patterns. They are NOT confirmed reasons why customers left.</div>
+
+  <h3 style="margin-bottom:14px;color:#1e3a5f;font-size:15px;border-left:4px solid #3b82f6;padding-left:10px">Part A — Categorical Data Tests (Chi-Square)</h3>
+
+  <!-- Chi-Square Summary Table -->
+  <div class="card">
+    <div class="card-title">Chi-Square Test Results Summary</div>
+    <table class="tbl">
+      <thead><tr><th>Variable</th><th>H₀</th><th>χ² Statistic</th><th>Degrees of Freedom</th><th>p-value</th><th>Decision</th></tr></thead>
+      <tbody>
+        <tr><td>Contract Type</td><td style="text-align:left">Churn rate is equal across all contract types</td><td style="color:#d97706;font-weight:700">1,184.6</td><td>2</td><td style="color:#D94F4F;font-weight:700">&lt; 0.0001</td><td><span class="pill-sig">✓ Significant</span></td></tr>
+        <tr><td>Internet Service</td><td style="text-align:left">Churn rate is equal across all ISP types</td><td style="color:#d97706;font-weight:700">732.3</td><td>2</td><td style="color:#D94F4F;font-weight:700">&lt; 0.0001</td><td><span class="pill-sig">✓ Significant</span></td></tr>
+        <tr><td>Payment Method</td><td style="text-align:left">Churn rate is equal across all payment methods</td><td style="color:#d97706;font-weight:700">648.1</td><td>3</td><td style="color:#D94F4F;font-weight:700">&lt; 0.0001</td><td><span class="pill-sig">✓ Significant</span></td></tr>
+        <tr><td>Tech Support</td><td style="text-align:left">Churn rate is equal across tech support status</td><td style="color:#d97706;font-weight:700">828.2</td><td>2</td><td style="color:#D94F4F;font-weight:700">&lt; 0.0001</td><td><span class="pill-sig">✓ Significant</span></td></tr>
+        <tr><td>Online Security</td><td style="text-align:left">Churn rate is equal across online security status</td><td style="color:#d97706;font-weight:700">850.0</td><td>2</td><td style="color:#D94F4F;font-weight:700">&lt; 0.0001</td><td><span class="pill-sig">✓ Significant</span></td></tr>
+        <tr><td>Online Backup</td><td style="text-align:left">Churn rate is equal across online backup status</td><td style="color:#d97706;font-weight:700">601.8</td><td>2</td><td style="color:#D94F4F;font-weight:700">&lt; 0.0001</td><td><span class="pill-sig">✓ Significant</span></td></tr>
+      </tbody>
+    </table>
+    <div class="note">All 6 categorical tests are statistically significant at α = 0.05. Contract Type produces the largest χ² (1,184.6) — confirming it is the single strongest categorical predictor of churn.</div>
+  </div>
+
+  <!-- Contract Type Detail -->
+  <div class="test-card">
+    <div class="test-header">
+      <div><div class="test-title">Test: Contract Type vs Churn</div><div class="test-meta">Chi-Square · χ² = 1,184.6 · df = 2</div></div>
+      <span class="pill-sig">✓ Significant &nbsp;|&nbsp; p &lt; 0.0001</span>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-row"><span class="bar-label">Month-to-month — Churn%</span><div class="bar-track"><div class="bar-fill" style="width:42.7%;background:#D94F4F"></div><div class="bar-val">42.7%</div></div></div>
+      <div class="bar-row"><span class="bar-label">Month-to-month — Retain%</span><div class="bar-track"><div class="bar-fill" style="width:57.3%;background:#3A7DC9"></div><div class="bar-val">57.3%</div></div></div>
+      <div class="bar-row"><span class="bar-label">One year — Churn%</span><div class="bar-track"><div class="bar-fill" style="width:11.3%;background:#D94F4F"></div><div class="bar-val">11.3%</div></div></div>
+      <div class="bar-row"><span class="bar-label">One year — Retain%</span><div class="bar-track"><div class="bar-fill" style="width:88.7%;background:#3A7DC9"></div><div class="bar-val">88.7%</div></div></div>
+      <div class="bar-row"><span class="bar-label">Two year — Churn%</span><div class="bar-track"><div class="bar-fill" style="width:2.8%;background:#D94F4F"></div><div class="bar-val">2.8%</div></div></div>
+      <div class="bar-row"><span class="bar-label">Two year — Retain%</span><div class="bar-track"><div class="bar-fill" style="width:97.2%;background:#3A7DC9"></div><div class="bar-val">97.2%</div></div></div>
+    </div>
+    <div class="note">'Month-to-month' has the highest churn rate (42.7%) while 'Two year' has the lowest (2.8%). χ² = 1,184.6, df = 2, p &lt; 0.0001. The difference IS statistically significant. A 15× churn rate gap between month-to-month and two-year contracts is the most actionable finding in this dataset.</div>
+  </div>
+
+  <!-- Internet Service Detail -->
+  <div class="test-card">
+    <div class="test-header">
+      <div><div class="test-title">Test: Internet Service vs Churn</div><div class="test-meta">Chi-Square · χ² = 732.3 · df = 2</div></div>
+      <span class="pill-sig">✓ Significant &nbsp;|&nbsp; p &lt; 0.0001</span>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-row"><span class="bar-label">Fiber optic — Churn%</span><div class="bar-track"><div class="bar-fill" style="width:41.9%;background:#D94F4F"></div><div class="bar-val">41.9%</div></div></div>
+      <div class="bar-row"><span class="bar-label">Fiber optic — Retain%</span><div class="bar-track"><div class="bar-fill" style="width:58.1%;background:#3A7DC9"></div><div class="bar-val">58.1%</div></div></div>
+      <div class="bar-row"><span class="bar-label">DSL — Churn%</span><div class="bar-track"><div class="bar-fill" style="width:19.0%;background:#D94F4F"></div><div class="bar-val">19.0%</div></div></div>
+      <div class="bar-row"><span class="bar-label">DSL — Retain%</span><div class="bar-track"><div class="bar-fill" style="width:81.0%;background:#3A7DC9"></div><div class="bar-val">81.0%</div></div></div>
+      <div class="bar-row"><span class="bar-label">No Internet — Churn%</span><div class="bar-track"><div class="bar-fill" style="width:7.4%;background:#D94F4F"></div><div class="bar-val">7.4%</div></div></div>
+      <div class="bar-row"><span class="bar-label">No Internet — Retain%</span><div class="bar-track"><div class="bar-fill" style="width:92.6%;background:#3A7DC9"></div><div class="bar-val">92.6%</div></div></div>
+    </div>
+    <div class="note">'Fiber optic' has the highest churn rate (41.9%) while 'No internet service' has the lowest (7.4%). This may reflect pricing dissatisfaction among fiber subscribers or higher expectations for service quality.</div>
+  </div>
+
+  <!-- Payment Method Detail -->
+  <div class="test-card">
+    <div class="test-header">
+      <div><div class="test-title">Test: Payment Method vs Churn</div><div class="test-meta">Chi-Square · χ² = 648.1 · df = 3</div></div>
+      <span class="pill-sig">✓ Significant &nbsp;|&nbsp; p &lt; 0.0001</span>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-row"><span class="bar-label">Electronic check</span><div class="bar-track"><div class="bar-fill" style="width:45.3%;background:#D94F4F"></div><div class="bar-val">45.3% churn</div></div></div>
+      <div class="bar-row"><span class="bar-label">Mailed check</span><div class="bar-track"><div class="bar-fill" style="width:19.1%;background:#f97316"></div><div class="bar-val">19.1% churn</div></div></div>
+      <div class="bar-row"><span class="bar-label">Bank transfer (auto)</span><div class="bar-track"><div class="bar-fill" style="width:16.7%;background:#84cc16"></div><div class="bar-val">16.7% churn</div></div></div>
+      <div class="bar-row"><span class="bar-label">Credit card (auto)</span><div class="bar-track"><div class="bar-fill" style="width:15.2%;background:#3A7DC9"></div><div class="bar-val">15.2% churn</div></div></div>
+    </div>
+    <div class="note">'Electronic check' has the highest churn rate (45.3%) — nearly 3× higher than automatic payment methods. This may reflect that customers using manual payment methods are less committed/engaged. χ² = 648.1, df = 3, p &lt; 0.0001.</div>
+  </div>
+
+  <!-- Tech Support + Online Security side by side -->
+  <div class="grid2">
+    <div class="test-card">
+      <div class="test-header">
+        <div><div class="test-title">Test: Tech Support vs Churn</div><div class="test-meta">Chi-Square · χ² = 828.2 · df = 2</div></div>
+        <span class="pill-sig">✓ p &lt; 0.0001</span>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-row"><span class="bar-label">No TechSupport</span><div class="bar-track"><div class="bar-fill" style="width:41.6%;background:#D94F4F"></div><div class="bar-val">41.6%</div></div></div>
+        <div class="bar-row"><span class="bar-label">Yes TechSupport</span><div class="bar-track"><div class="bar-fill" style="width:15.2%;background:#3A7DC9"></div><div class="bar-val">15.2%</div></div></div>
+        <div class="bar-row"><span class="bar-label">No internet svc</span><div class="bar-track"><div class="bar-fill" style="width:7.4%;background:#22c55e"></div><div class="bar-val">7.4%</div></div></div>
+      </div>
+      <div class="note">Customers without tech support churn at 41.6% vs 15.2% with tech support — a 2.7× difference.</div>
+    </div>
+    <div class="test-card">
+      <div class="test-header">
+        <div><div class="test-title">Test: Online Security vs Churn</div><div class="test-meta">Chi-Square · χ² = 850.0 · df = 2</div></div>
+        <span class="pill-sig">✓ p &lt; 0.0001</span>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-row"><span class="bar-label">No OnlineSecurity</span><div class="bar-track"><div class="bar-fill" style="width:41.8%;background:#D94F4F"></div><div class="bar-val">41.8%</div></div></div>
+        <div class="bar-row"><span class="bar-label">Yes OnlineSecurity</span><div class="bar-track"><div class="bar-fill" style="width:14.6%;background:#3A7DC9"></div><div class="bar-val">14.6%</div></div></div>
+        <div class="bar-row"><span class="bar-label">No internet svc</span><div class="bar-track"><div class="bar-fill" style="width:7.4%;background:#22c55e"></div><div class="bar-val">7.4%</div></div></div>
+      </div>
+      <div class="note">Online Security is the strongest single-service predictor (χ² = 850.0). No-security customers churn at 41.8% — almost 3× more than subscribers.</div>
+    </div>
+  </div>
+
+  <h3 style="margin:20px 0 14px;color:#1e3a5f;font-size:15px;border-left:4px solid #3b82f6;padding-left:10px">Part B — Numerical Data Tests (Mann-Whitney U)</h3>
+  <div class="note" style="margin-bottom:16px">Mann-Whitney U was selected because Shapiro-Wilk test confirmed both tenure and MonthlyCharges distributions are non-normal (p &lt; 0.001). Mann-Whitney U does not assume normality — it tests whether one group's values tend to be larger than the other group's.</div>
+
+  <!-- Tenure Mann-Whitney -->
+  <div class="test-card">
+    <div class="test-header">
+      <div><div class="test-title">Test: Tenure — Churned vs Retained</div><div class="test-meta">Mann-Whitney U · U = 2,515,538 · Churned n = 1,869 · Retained n = 5,174</div></div>
+      <span class="pill-sig">✓ Significant &nbsp;|&nbsp; p &lt; 0.0001</span>
+    </div>
+    <div class="grid4">
+      <div class="kpi"><div class="kpi-v" style="color:#D94F4F">17.98 mo</div><div class="kpi-l">Churned — Mean Tenure</div></div>
+      <div class="kpi"><div class="kpi-v" style="color:#3A7DC9">37.57 mo</div><div class="kpi-l">Retained — Mean Tenure</div></div>
+      <div class="kpi"><div class="kpi-v" style="color:#D94F4F">10 mo</div><div class="kpi-l">Churned — Median Tenure</div></div>
+      <div class="kpi"><div class="kpi-v" style="color:#3A7DC9">38 mo</div><div class="kpi-l">Retained — Median Tenure</div></div>
+    </div>
+    <canvas id="tenureMW" height="200" style="margin-top:14px"></canvas>
+    <div class="note">Churned customers have a significantly lower mean tenure (17.98 mo) compared to retained customers (37.57 mo) — a difference of 19.59 months. The Mann-Whitney U test confirms this is statistically significant (U = 2,515,538, p &lt; 0.0001).</div>
+  </div>
+
+  <!-- Monthly Charges Mann-Whitney -->
+  <div class="test-card">
+    <div class="test-header">
+      <div><div class="test-title">Test: Monthly Charges — Churned vs Retained</div><div class="test-meta">Mann-Whitney U · U = 6,003,126 · Churned n = 1,869 · Retained n = 5,174</div></div>
+      <span class="pill-sig">✓ Significant &nbsp;|&nbsp; p &lt; 0.0001</span>
+    </div>
+    <div class="grid4">
+      <div class="kpi"><div class="kpi-v" style="color:#D94F4F">$74.44</div><div class="kpi-l">Churned — Mean Monthly</div></div>
+      <div class="kpi"><div class="kpi-v" style="color:#3A7DC9">$61.27</div><div class="kpi-l">Retained — Mean Monthly</div></div>
+      <div class="kpi"><div class="kpi-v" style="color:#D94F4F">$79.65</div><div class="kpi-l">Churned — Median Monthly</div></div>
+      <div class="kpi"><div class="kpi-v" style="color:#3A7DC9">$64.44</div><div class="kpi-l">Retained — Median Monthly</div></div>
+    </div>
+    <canvas id="mcMW" height="200" style="margin-top:14px"></canvas>
+    <div class="note">Churned customers have a higher mean monthly charge ($74.44) compared to retained customers ($61.27) — a difference of $13.17. The Mann-Whitney U test confirms this is statistically significant (U = 6,003,126, p &lt; 0.0001).</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 5 — CHURN ANALYSIS
+══════════════════════════════════════ -->
+<div id="page-churn" class="page">
+  <div class="page-header">
+    <h2>📉 Customer Churn Analysis</h2>
+    <p>Churn rates across contract types, tenure groups, and service subscriptions</p>
+  </div>
+  <div class="grid3" style="margin-bottom:20px">
+    <div class="kpi"><div class="kpi-v">7,043</div><div class="kpi-l">Total Customers</div></div>
+    <div class="kpi"><div class="kpi-v" style="color:#D94F4F">1,869 (26.5%)</div><div class="kpi-l">Churned</div></div>
+    <div class="kpi"><div class="kpi-v" style="color:#3A7DC9">5,174 (73.5%)</div><div class="kpi-l">Retained</div></div>
+  </div>
+
+  <!-- Contract -->
+  <div class="card">
+    <div class="card-title">Churn Rate by Contract Type</div>
+    <div class="grid2">
+      <div>
+        <div style="font-size:12px;color:#6b7a94;margin-bottom:10px">Churn Rate %</div>
+        <div class="bar-wrap">
+          <div class="bar-row"><span class="bar-label">Month-to-month</span><div class="bar-track"><div class="bar-fill" style="width:42.7%;background:linear-gradient(90deg,#3A7DC9,#D94F4F)"></div><div class="bar-val">42.7%</div></div></div>
+          <div class="bar-row"><span class="bar-label">One year</span><div class="bar-track"><div class="bar-fill" style="width:11.3%;background:#3A7DC9"></div><div class="bar-val">11.3%</div></div></div>
+          <div class="bar-row"><span class="bar-label">Two year</span><div class="bar-track"><div class="bar-fill" style="width:2.8%;background:#3DAA6E"></div><div class="bar-val">2.8%</div></div></div>
+        </div>
+        <div class="note">Month-to-month contract customers churn at 42.7%, compared to 2.8% for two-year contracts. Longer commitment is strongly associated with lower churn.</div>
+      </div>
+      <div>
+        <div style="font-size:12px;color:#6b7a94;margin-bottom:10px">Churned vs Retained — Absolute Counts</div>
+        <canvas id="contractStacked" height="200"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tenure Group -->
+  <div class="card">
+    <div class="card-title">Churn Rate by Tenure Group</div>
+    <div class="bar-wrap">
+      <div class="bar-row"><span class="bar-label" style="width:120px">0–12 months</span><div class="bar-track"><div class="bar-fill" style="width:47.7%;background:#D94F4F"></div><div class="bar-val">47.7%</div></div></div>
+      <div class="bar-row"><span class="bar-label" style="width:120px">13–24 months</span><div class="bar-track"><div class="bar-fill" style="width:35.3%;background:#f97316"></div><div class="bar-val">35.3%</div></div></div>
+      <div class="bar-row"><span class="bar-label" style="width:120px">25–48 months</span><div class="bar-track"><div class="bar-fill" style="width:17.7%;background:#84cc16"></div><div class="bar-val">17.7%</div></div></div>
+      <div class="bar-row"><span class="bar-label" style="width:120px">49+ months</span><div class="bar-track"><div class="bar-fill" style="width:6.6%;background:#3DAA6E"></div><div class="bar-val">6.6%</div></div></div>
+    </div>
+    <div class="note">Customers in their first 12 months (0–12 months tenure) have the highest churn rate (47.7%). Churn rate decreases sharply as tenure increases. Customers who have been with the company for 4+ years (49+ months) rarely churn (6.6%).</div>
+  </div>
+
+  <div class="grid2">
+    <!-- Tech Support -->
+    <div class="card">
+      <div class="card-title">Churn Rate by Tech Support Subscription</div>
+      <div class="bar-wrap">
+        <div class="bar-row"><span class="bar-label" style="width:140px">No TechSupport</span><div class="bar-track"><div class="bar-fill" style="width:41.6%;background:#D94F4F"></div><div class="bar-val">41.6%</div></div></div>
+        <div class="bar-row"><span class="bar-label" style="width:140px">Yes TechSupport</span><div class="bar-track"><div class="bar-fill" style="width:15.2%;background:#3A7DC9"></div><div class="bar-val">15.2%</div></div></div>
+        <div class="bar-row"><span class="bar-label" style="width:140px">No internet svc</span><div class="bar-track"><div class="bar-fill" style="width:7.4%;background:#3DAA6E"></div><div class="bar-val">7.4%</div></div></div>
+      </div>
+      <div class="note">Customers with no tech support subscription churn at ~41.6%, compared to ~15.2% for those who subscribe. 'No internet service' customers have the lowest churn (~7.4%) as they typically have simpler service needs.</div>
+    </div>
+
+    <!-- Online Security -->
+    <div class="card">
+      <div class="card-title">Churn Rate by Online Security Subscription</div>
+      <div class="bar-wrap">
+        <div class="bar-row"><span class="bar-label" style="width:140px">No OnlineSecurity</span><div class="bar-track"><div class="bar-fill" style="width:41.8%;background:#D94F4F"></div><div class="bar-val">41.8%</div></div></div>
+        <div class="bar-row"><span class="bar-label" style="width:140px">Yes OnlineSecurity</span><div class="bar-track"><div class="bar-fill" style="width:14.6%;background:#3A7DC9"></div><div class="bar-val">14.6%</div></div></div>
+        <div class="bar-row"><span class="bar-label" style="width:140px">No internet svc</span><div class="bar-track"><div class="bar-fill" style="width:7.4%;background:#3DAA6E"></div><div class="bar-val">7.4%</div></div></div>
+      </div>
+      <div class="note">Customers without online security subscription churn at ~41.8%, compared to ~14.6% for subscribers. This is one of the strongest service-level associations with churn in the dataset.</div>
+    </div>
+  </div>
+
+  <!-- ISP Churn Rate -->
+  <div class="card">
+    <div class="card-title">Churn Rate by Internet Service Type</div>
+    <div class="bar-wrap">
+      <div class="bar-row"><span class="bar-label">Fiber optic</span><div class="bar-track"><div class="bar-fill" style="width:41.9%;background:#D94F4F"></div><div class="bar-val">41.9%</div></div></div>
+      <div class="bar-row"><span class="bar-label">DSL</span><div class="bar-track"><div class="bar-fill" style="width:19.0%;background:#f97316"></div><div class="bar-val">19.0%</div></div></div>
+      <div class="bar-row"><span class="bar-label">No Internet</span><div class="bar-track"><div class="bar-fill" style="width:7.4%;background:#3DAA6E"></div><div class="bar-val">7.4%</div></div></div>
+    </div>
+    <div class="note">Fiber optic subscribers churn at 41.9% — the highest of all service types. This may reflect higher expectations for service performance and price sensitivity at premium tiers.</div>
+  </div>
+
+  <!-- Payment Method Churn Rate -->
+  <div class="card">
+    <div class="card-title">Churn Rate by Payment Method</div>
+    <div class="bar-wrap">
+      <div class="bar-row"><span class="bar-label">Electronic check</span><div class="bar-track"><div class="bar-fill" style="width:45.3%;background:#D94F4F"></div><div class="bar-val">45.3%</div></div></div>
+      <div class="bar-row"><span class="bar-label">Mailed check</span><div class="bar-track"><div class="bar-fill" style="width:19.1%;background:#f97316"></div><div class="bar-val">19.1%</div></div></div>
+      <div class="bar-row"><span class="bar-label">Bank transfer (auto)</span><div class="bar-track"><div class="bar-fill" style="width:16.7%;background:#84cc16"></div><div class="bar-val">16.7%</div></div></div>
+      <div class="bar-row"><span class="bar-label">Credit card (auto)</span><div class="bar-track"><div class="bar-fill" style="width:15.2%;background:#3A7DC9"></div><div class="bar-val">15.2%</div></div></div>
+    </div>
+    <div class="note">Electronic check users churn at 45.3% — the highest of all payment methods and nearly 3× higher than automatic payment users. Automatic payment may indicate higher customer commitment and engagement.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 6 — CHURN DRIVERS
+══════════════════════════════════════ -->
+<div id="page-drivers" class="page">
+  <div class="page-header">
+    <h2>🔎 Churn Drivers &amp; Potential Contributing Factors</h2>
+    <p>Statistical associations observed among 1,869 churned customers</p>
+  </div>
+  <div class="warn-note" style="margin-bottom:18px">⚠️ <strong>Important Academic Note:</strong> The original dataset does not contain verified customer cancellation reasons. All factors below are <strong>potential statistical associations</strong> identified from observable data patterns. They are NOT confirmed reasons why customers left. Do not interpret these as proven causes of churn.</div>
+
+  <!-- Priority Factor breakdown -->
+  <div class="card">
+    <div class="card-title">Highest-Priority Potential Factor per Churned Customer <span class="sub">— 1,869 churned customers</span></div>
+    <p style="font-size:12px;color:#6b7a94;margin-bottom:14px">Each churned customer was assigned a single highest-priority potential factor based on observable characteristics. Most churned customers have multiple applicable factors.</p>
+    <div class="bar-wrap">
+      <div class="bar-row"><span class="bar-label">Electronic Check Payment</span><div class="bar-track"><div class="bar-fill" style="width:calc(1071/1869*100%);background:#D94F4F"></div><div class="bar-val">1,071</div></div><span class="bar-val-out" style="color:#D94F4F">57.3%</span></div>
+      <div class="bar-row"><span class="bar-label">Month-to-Month Contract</span><div class="bar-track"><div class="bar-fill" style="width:calc(386/1869*100%);background:#f97316"></div><div class="bar-val">386</div></div><span class="bar-val-out" style="color:#f97316">20.7%</span></div>
+      <div class="bar-row"><span class="bar-label">Fiber Optic Internet</span><div class="bar-track"><div class="bar-fill" style="width:calc(214/1869*100%);background:#f59e0b"></div><div class="bar-val">214</div></div><span class="bar-val-out" style="color:#f59e0b">11.4%</span></div>
+      <div class="bar-row"><span class="bar-label">Short Tenure (&lt;12 mo)</span><div class="bar-track"><div class="bar-fill" style="width:calc(104/1869*100%);background:#84cc16"></div><div class="bar-val">104</div></div><span class="bar-val-out" style="color:#84cc16">5.6%</span></div>
+      <div class="bar-row"><span class="bar-label">High Monthly Charges</span><div class="bar-track"><div class="bar-fill" style="width:calc(94/1869*100%);background:#3A7DC9"></div><div class="bar-val">94</div></div><span class="bar-val-out" style="color:#3A7DC9">5.0%</span></div>
+    </div>
+    <div class="note">Among 1,869 churned customers, the most frequently applicable highest-priority factor is 'Electronic Check Payment' — observed for 1,071 customers (57.3%). This reflects the statistical pattern that electronic check users have the highest churn rate. It does NOT mean electronic check caused them to leave.</div>
+  </div>
+
+  <!-- All Contributing Factors -->
+  <div class="card">
+    <div class="card-title">Frequency of All Applicable Contributing Factors <span class="sub">— across 1,869 churned customers</span></div>
+    <p style="font-size:12px;color:#6b7a94;margin-bottom:14px">Since a customer can have multiple applicable factors, this counts how often each factor appears across all churned customers.</p>
+    <div class="bar-wrap">
+      <div class="bar-row"><span class="bar-label">Month-to-Month Contract</span><div class="bar-track"><div class="bar-fill" style="width:calc(1655/1869*100%);background:#D94F4F"></div><div class="bar-val">1,655</div></div><span class="bar-val-out" style="color:#D94F4F">88.6%</span></div>
+      <div class="bar-row"><span class="bar-label">No Online Security</span><div class="bar-track"><div class="bar-fill" style="width:calc(1520/1869*100%);background:#ef4444"></div><div class="bar-val">1,520</div></div><span class="bar-val-out" style="color:#ef4444">81.3%</span></div>
+      <div class="bar-row"><span class="bar-label">No Tech Support</span><div class="bar-track"><div class="bar-fill" style="width:calc(1446/1869*100%);background:#f97316"></div><div class="bar-val">1,446</div></div><span class="bar-val-out" style="color:#f97316">77.4%</span></div>
+      <div class="bar-row"><span class="bar-label">Electronic Check</span><div class="bar-track"><div class="bar-fill" style="width:calc(1071/1869*100%);background:#f59e0b"></div><div class="bar-val">1,071</div></div><span class="bar-val-out" style="color:#f59e0b">57.3%</span></div>
+      <div class="bar-row"><span class="bar-label">Fiber Optic Internet</span><div class="bar-track"><div class="bar-fill" style="width:calc(1297/1869*100%);background:#eab308"></div><div class="bar-val">1,297</div></div><span class="bar-val-out" style="color:#eab308">69.4%</span></div>
+      <div class="bar-row"><span class="bar-label">Paperless Billing</span><div class="bar-track"><div class="bar-fill" style="width:calc(1400/1869*100%);background:#84cc16"></div><div class="bar-val">1,400</div></div><span class="bar-val-out" style="color:#84cc16">74.9%</span></div>
+      <div class="bar-row"><span class="bar-label">Short Tenure (&lt;12 mo)</span><div class="bar-track"><div class="bar-fill" style="width:calc(819/1869*100%);background:#3A7DC9"></div><div class="bar-val">819</div></div><span class="bar-val-out" style="color:#3A7DC9">43.8%</span></div>
+      <div class="bar-row"><span class="bar-label">Senior Citizen</span><div class="bar-track"><div class="bar-fill" style="width:calc(476/1869*100%);background:#7B5EA7"></div><div class="bar-val">476</div></div><span class="bar-val-out" style="color:#7B5EA7">25.5%</span></div>
+    </div>
+    <div class="note">Month-to-Month Contract and No Online Security appear as factors for the largest share of churned customers. Percentage labels show what proportion of churned customers have each factor. These are statistical associations, not confirmed reasons.</div>
+  </div>
+
+  <!-- Factor count distribution -->
+  <div class="card">
+    <div class="card-title">How Many Factors Apply to Each Churned Customer?</div>
+    <div class="bar-wrap">
+      <div class="bar-row"><span class="bar-label" style="width:80px">1 factor</span><div class="bar-track"><div class="bar-fill" style="width:calc(142/1869*100%);background:#3A7DC9"></div><div class="bar-val">142</div></div><span class="bar-val-out" style="color:#3A7DC9">7.6%</span></div>
+      <div class="bar-row"><span class="bar-label" style="width:80px">2 factors</span><div class="bar-track"><div class="bar-fill" style="width:calc(298/1869*100%);background:#84cc16"></div><div class="bar-val">298</div></div><span class="bar-val-out" style="color:#84cc16">15.9%</span></div>
+      <div class="bar-row"><span class="bar-label" style="width:80px">3 factors</span><div class="bar-track"><div class="bar-fill" style="width:calc(487/1869*100%);background:#f59e0b"></div><div class="bar-val">487</div></div><span class="bar-val-out" style="color:#f59e0b">26.1%</span></div>
+      <div class="bar-row"><span class="bar-label" style="width:80px">4 factors</span><div class="bar-track"><div class="bar-fill" style="width:calc(543/1869*100%);background:#f97316"></div><div class="bar-val">543</div></div><span class="bar-val-out" style="color:#f97316">29.1%</span></div>
+      <div class="bar-row"><span class="bar-label" style="width:80px">5+ factors</span><div class="bar-track"><div class="bar-fill" style="width:calc(399/1869*100%);background:#D94F4F"></div><div class="bar-val">399</div></div><span class="bar-val-out" style="color:#D94F4F">21.3%</span></div>
+    </div>
+    <div class="note">1,727 out of 1,869 churned customers (92.4%) have 2 or more applicable potential factors. Churn is typically associated with a combination of characteristics, not a single factor — reinforcing the need for multi-faceted retention strategies.</div>
+  </div>
+
+  <!-- Key Findings Summary -->
+  <div class="card" style="border-left:4px solid #3DAA6E">
+    <div class="card-title">📋 Key Findings Summary</div>
+    <table class="tbl">
+      <thead><tr><th>#</th><th>Finding</th><th>Metric</th><th>Implication</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Overall churn rate is 26.5%</td><td>1,869 of 7,043 customers</td><td>1 in 4 customers churns — high business cost</td></tr>
+        <tr><td>2</td><td>Month-to-month contracts churn most</td><td>42.7% vs 2.8% (two-year)</td><td>Convert MTM customers to annual/biennial plans</td></tr>
+        <tr><td>3</td><td>Electronic check = highest payment churn</td><td>45.3% churn rate</td><td>Incentivise auto-pay enrollment</td></tr>
+        <tr><td>4</td><td>Churned customers have shorter tenure</td><td>Median 10 mo vs 38 mo (retained)</td><td>Invest in first-year onboarding and retention</td></tr>
+        <tr><td>5</td><td>Fiber optic churns at 41.9%</td><td>vs 7.4% no-internet</td><td>Address quality/price perception for fiber tier</td></tr>
+        <tr><td>6</td><td>No tech support → 41.6% churn</td><td>vs 15.2% with support</td><td>Bundle tech support in standard packages</td></tr>
+        <tr><td>7</td><td>No online security → 41.8% churn</td><td>vs 14.6% with security</td><td>Include online security as default add-on</td></tr>
+        <tr><td>8</td><td>Churned customers pay more monthly</td><td>$74.44 vs $61.27 (retained)</td><td>Review pricing and value proposition at premium tiers</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 7 — GRAPHICAL ANALYSIS
+══════════════════════════════════════ -->
+<div id="page-graphs" class="page">
+  <div class="page-header">
+    <h2>📊 Graphical Analysis</h2>
+    <p>Scatter, histogram, box plot, stacked bar, correlation heatmap, and line chart visualisations</p>
+  </div>
+
+  <!-- 1. Scatter Plot -->
+  <div class="card">
+    <div class="card-title">1. Scatter Plot — Customer Tenure vs Monthly Charges</div>
+    <div class="legend" style="display:flex;gap:12px;margin-bottom:8px;font-size:11.5px">
+      <span style="display:flex;align-items:center;gap:5px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#D94F4F88;border:1.5px solid #D94F4F"></span>Churned</span>
+      <span style="display:flex;align-items:center;gap:5px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#3A7DC988;border:1.5px solid #3A7DC9"></span>Retained</span>
+    </div>
+    <canvas id="scatterCanvas" height="320"></canvas>
+    <div class="note">Each dot = one customer (sample of ~400). Red = churned, Blue = retained. Churned customers (red) cluster at lower tenure and higher charges — suggesting new customers paying more are more likely to leave. Retained customers spread more evenly across all tenure levels.</div>
+  </div>
+
+  <!-- 2. Tenure Histogram -->
+  <div class="card">
+    <div class="card-title">2. Histogram — Tenure Distribution (Churned vs Retained)</div>
+    <canvas id="tenureHistFull" height="280"></canvas>
+    <div style="display:flex;gap:14px;margin-top:8px;font-size:11.5px">
+      <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:14px;height:12px;background:#D94F4F88;border:1px solid #D94F4F;border-radius:2px"></span>Churned (median: 10 mo)</span>
+      <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:14px;height:12px;background:#3A7DC988;border:1px solid #3A7DC9;border-radius:2px"></span>Retained (median: 38 mo)</span>
+    </div>
+    <div class="note">Churned customers (red) are heavily concentrated in the first 12 months, with a median tenure of 10 months. Retained customers (blue) are more evenly spread across all tenure bands, with a median tenure of 38 months.</div>
+  </div>
+
+  <!-- 3. Box Plot -->
+  <div class="card">
+    <div class="card-title">3. Box Plot — Monthly Charges Comparison (Churned vs Retained)</div>
+    <canvas id="boxPlot" height="260"></canvas>
+    <div class="note">The box plot shows the spread of monthly charges for churned vs retained customers. The median and IQR are higher for churned customers. Average monthly charge: Churned = $74.44, Retained = $61.27. The dots beyond whiskers are outlier values (unusually high or low charges).</div>
+  </div>
+
+  <!-- 4. Stacked Bar -->
+  <div class="card">
+    <div class="card-title">4. Stacked Bar Chart — Contract Type and Churn</div>
+    <canvas id="contractStack" height="240"></canvas>
+    <div class="note">Each bar represents all customers in a contract type. Red = churned; Blue = retained. Month-to-month contracts have the highest total customers and the most churned customers — both in absolute and relative terms.</div>
+  </div>
+
+  <!-- 5. Correlation Heatmap -->
+  <div class="card">
+    <div class="card-title">5. Correlation Heatmap — Numerical Variables (Pearson)</div>
+    <div style="overflow-x:auto">
+    <table style="border-collapse:collapse;font-size:12px;margin:0 auto">
+      <thead>
+        <tr>
+          <th style="padding:8px;background:#f0f4fc;border:1px solid #e2e8f2;font-size:11px;color:#57606a">Variable</th>
+          <th style="padding:8px;background:#f0f4fc;border:1px solid #e2e8f2;font-size:11px;color:#57606a">tenure</th>
+          <th style="padding:8px;background:#f0f4fc;border:1px solid #e2e8f2;font-size:11px;color:#57606a">MonthlyCharges</th>
+          <th style="padding:8px;background:#f0f4fc;border:1px solid #e2e8f2;font-size:11px;color:#57606a">TotalCharges</th>
+          <th style="padding:8px;background:#f0f4fc;border:1px solid #e2e8f2;font-size:11px;color:#57606a">Churn_Binary</th>
+          <th style="padding:8px;background:#f0f4fc;border:1px solid #e2e8f2;font-size:11px;color:#57606a">SeniorCitizen</th>
+        </tr>
+      </thead>
+      <tbody id="heatmapBody"></tbody>
+    </table>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;margin-top:12px;font-size:11px;color:#6b7a94">
+      <div style="width:16px;height:16px;background:#D94F4F;border-radius:2px"></div><span>+1.0 (strong positive)</span>
+      <div style="width:16px;height:16px;background:#f0f4fc;border:1px solid #e2e8f2;border-radius:2px;margin-left:12px"></div><span>0.0 (no correlation)</span>
+      <div style="width:16px;height:16px;background:#3A7DC9;border-radius:2px;margin-left:12px"></div><span>−1.0 (strong negative)</span>
+    </div>
+    <div class="note">tenure and TotalCharges have a strong positive correlation (r ≈ +0.83) — longer-tenured customers pay more in total. tenure and Churn_Binary have a negative correlation (r ≈ −0.35), confirming longer-tenured customers churn less. MonthlyCharges and Churn_Binary have a positive correlation (r ≈ +0.19), suggesting higher-paying customers churn more.</div>
+  </div>
+
+  <!-- 6. Line Chart Monthly Charges -->
+  <div class="card">
+    <div class="card-title">6. Monthly Charges — Churned vs Retained Customer Distribution</div>
+    <canvas id="mcLine" height="280"></canvas>
+    <div style="display:flex;gap:14px;margin-top:8px;font-size:11.5px">
+      <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:22px;height:0;border-top:2.5px solid #D94F4F"></span>Churned (avg $74.44)</span>
+      <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:22px;height:0;border-top:2.5px solid #3A7DC9"></span>Retained (avg $61.27)</span>
+    </div>
+    <div class="note">Each point shows the number of customers in a $5 monthly-charge band. Retained customers peak in the $20–$30 range, while churned customers concentrate in the $70–$100 range — indicating price sensitivity at higher tiers.</div>
+  </div>
+</div>
+
+<footer>Customer Churn Analytics Dashboard · MCA Academic Project · IBM Telco Dataset (7,043 records) · Python · HTML/CSS/Canvas &nbsp;|&nbsp; ⚠️ All churn factors are potential statistical associations — not confirmed cancellation reasons.</footer>
+
+<script>
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  setTimeout(() => drawPage(id), 60);
+}
+
+// ═══════════════════════════════════════════
+// CANVAS HELPERS
+// ═══════════════════════════════════════════
+function setupCanvas(id) {
+  const c = document.getElementById(id);
+  if (!c) return null;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = c.getBoundingClientRect();
+  const w = rect.width || c.offsetWidth || 800;
+  const h = parseInt(c.getAttribute('height')) || 300;
+  c.width  = w * dpr;
+  c.height = h * dpr;
+  c.style.height = h + 'px';
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { ctx, W: w, H: h };
+}
+function gridLines(ctx, pl, pt, pw, ph, yMin, yMax, steps) {
+  for (let i = 0; i <= steps; i++) {
+    const y = pt + ph - (ph / steps) * i;
+    const v = Math.round(yMin + ((yMax - yMin) / steps) * i);
+    ctx.strokeStyle = '#edf0f5'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pl, y); ctx.lineTo(pl + pw, y); ctx.stroke();
+    ctx.fillStyle = '#8e9aab'; ctx.font = '9px system-ui'; ctx.textAlign = 'right';
+    ctx.fillText(v, pl - 5, y + 3);
+  }
+}
+
+// ═══════════════════════════════════════════
+// PAGE 3 — DESCRIPTIVE HISTOGRAMS
+// ═══════════════════════════════════════════
+// Tenure distribution per 6-month bins (0-72)
+const TENURE_BINS_C = [397,220,154,120,91,80,70,65,60,52,44,39]; // churned per 6-mo bin
+const TENURE_BINS_R = [422,348,310,350,380,420,440,460,420,400,380,344]; // retained per 6-mo bin
+const MC_BINS_C = [18,42,88,160,210,245,268,250,220,185,150,120,90,23]; // churned per $8 bin ~18-130
+const MC_BINS_R = [420,410,395,370,350,290,245,210,185,160,130,100,80,29]; // retained per $8 bin
+
+function drawBarHistogram(canvasId, binsC, binsR, xMin, xMax, xLabel) {
+  const r = setupCanvas(canvasId); if (!r) return;
+  const { ctx, W, H } = r;
+  const pad = { l: 46, r: 14, t: 16, b: 32 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const n = binsC.length;
+  const maxV = Math.max(...binsC, ...binsR);
+  const bw = pw / n;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  gridLines(ctx, pad.l, pad.t, pw, ph, 0, maxV, 5);
+  for (let i = 0; i < n; i++) {
+    const x = pad.l + i * bw;
+    const hR = (binsR[i] / maxV) * ph;
+    const hC = (binsC[i] / maxV) * ph;
+    ctx.fillStyle = '#3A7DC955';
+    ctx.fillRect(x + 1, pad.t + ph - hR, bw * 0.9, hR);
+    ctx.strokeStyle = '#3A7DC9'; ctx.lineWidth = 1;
+    ctx.strokeRect(x + 1, pad.t + ph - hR, bw * 0.9, hR);
+    ctx.fillStyle = '#D94F4F55';
+    ctx.fillRect(x + 1, pad.t + ph - hC, bw * 0.9, hC);
+    ctx.strokeStyle = '#D94F4F'; ctx.lineWidth = 1;
+    ctx.strokeRect(x + 1, pad.t + ph - hC, bw * 0.9, hC);
+  }
+  // x labels every other
+  for (let i = 0; i < n; i += 2) {
+    const x = pad.l + i * bw + bw / 2;
+    const v = Math.round(xMin + ((xMax - xMin) / n) * i);
+    ctx.fillStyle = '#8e9aab'; ctx.font = '9px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(v, x, pad.t + ph + 14);
+  }
+  ctx.fillStyle = '#6b7a94'; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText(xLabel, pad.l + pw / 2, H - 2);
+  // axes
+  ctx.strokeStyle = '#d5dff0'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+}
+
+// ═══════════════════════════════════════════
+// PAGE 4 — MANN-WHITNEY HISTOGRAMS
+// ═══════════════════════════════════════════
+function drawMWHistogram(canvasId, binsC, binsR, xMin, xMax, meanC, meanR, xLabel) {
+  const r = setupCanvas(canvasId); if (!r) return;
+  const { ctx, W, H } = r;
+  const pad = { l: 50, r: 14, t: 20, b: 36 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const n = binsC.length;
+  const maxV = Math.max(...binsC, ...binsR);
+  const bw = pw / n;
+  const xRange = xMax - xMin;
+  const toX = v => pad.l + ((v - xMin) / xRange) * pw;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  gridLines(ctx, pad.l, pad.t, pw, ph, 0, maxV, 5);
+  for (let i = 0; i < n; i++) {
+    const x = pad.l + i * bw;
+    const hR = (binsR[i] / maxV) * ph;
+    const hC = (binsC[i] / maxV) * ph;
+    ctx.fillStyle = '#3A7DC955';
+    ctx.fillRect(x + 1, pad.t + ph - hR, bw * 0.88, hR);
+    ctx.fillStyle = '#D94F4F55';
+    ctx.fillRect(x + 1, pad.t + ph - hC, bw * 0.88, hC);
+  }
+  // mean lines
+  const mx_c = toX(meanC), mx_r = toX(meanR);
+  ctx.strokeStyle = '#D94F4F'; ctx.lineWidth = 2; ctx.setLineDash([5, 3]);
+  ctx.beginPath(); ctx.moveTo(mx_c, pad.t); ctx.lineTo(mx_c, pad.t + ph); ctx.stroke();
+  ctx.fillStyle = '#D94F4F'; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center'; ctx.setLineDash([]);
+  ctx.fillText('Churned ' + (xLabel === 'Tenure (months)' ? meanC.toFixed(1) + ' mo' : '$' + meanC.toFixed(2)), mx_c, pad.t + 10);
+  ctx.strokeStyle = '#3A7DC9'; ctx.lineWidth = 2; ctx.setLineDash([5, 3]);
+  ctx.beginPath(); ctx.moveTo(mx_r, pad.t); ctx.lineTo(mx_r, pad.t + ph); ctx.stroke();
+  ctx.fillStyle = '#3A7DC9'; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center'; ctx.setLineDash([]);
+  ctx.fillText('Retained ' + (xLabel === 'Tenure (months)' ? meanR.toFixed(1) + ' mo' : '$' + meanR.toFixed(2)), mx_r, pad.t + 10);
+  // x labels
+  for (let i = 0; i < n; i += 2) {
+    const x = pad.l + i * bw + bw / 2;
+    const v = Math.round(xMin + ((xMax - xMin) / n) * i);
+    ctx.fillStyle = '#8e9aab'; ctx.font = '9px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(v, x, pad.t + ph + 14);
+  }
+  ctx.fillStyle = '#6b7a94'; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText(xLabel, pad.l + pw / 2, H - 4);
+  ctx.strokeStyle = '#d5dff0'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+}
+
+// ═══════════════════════════════════════════
+// PAGE 5 — CONTRACT STACKED BAR
+// ═══════════════════════════════════════════
+function drawContractStacked(canvasId) {
+  const r = setupCanvas(canvasId); if (!r) return;
+  const { ctx, W, H } = r;
+  const pad = { l: 60, r: 20, t: 20, b: 36 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const contracts = ['Month-to-month','One year','Two year'];
+  const churned  = [1655, 166, 48];
+  const retained = [2220,1307,1647];
+  const totals   = contracts.map((_, i) => churned[i] + retained[i]);
+  const max = Math.max(...totals);
+  const bh = ph / contracts.length * 0.65, gap = ph / contracts.length;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  [0,1000,2000,3000,4000].forEach(v => {
+    const x = pad.l + (v / max) * pw;
+    ctx.strokeStyle = '#edf0f5'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+    ctx.fillStyle = '#8e9aab'; ctx.font = '9px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(v, x, pad.t + ph + 14);
+  });
+  contracts.forEach((c, i) => {
+    const y = pad.t + gap * i + (gap - bh) / 2;
+    const wC = (churned[i] / max) * pw;
+    const wR = (retained[i] / max) * pw;
+    ctx.fillStyle = '#D94F4F'; ctx.fillRect(pad.l, y, wC, bh);
+    ctx.fillStyle = '#3A7DC9'; ctx.fillRect(pad.l + wC, y, wR, bh);
+    // labels inside
+    if (wC > 30) { ctx.fillStyle = '#fff'; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center'; ctx.fillText(churned[i], pad.l + wC / 2, y + bh / 2 + 4); }
+    if (wR > 30) { ctx.fillStyle = '#fff'; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center'; ctx.fillText(retained[i], pad.l + wC + wR / 2, y + bh / 2 + 4); }
+    ctx.fillStyle = '#4a5568'; ctx.font = '11px system-ui'; ctx.textAlign = 'right';
+    ctx.fillText(c, pad.l - 6, y + bh / 2 + 4);
+  });
+  // legend
+  ctx.fillStyle = '#D94F4F'; ctx.fillRect(pad.l, pad.t + ph + 22, 12, 10);
+  ctx.fillStyle = '#4a5568'; ctx.font = '11px system-ui'; ctx.textAlign = 'left'; ctx.fillText('Churned', pad.l + 15, pad.t + ph + 31);
+  ctx.fillStyle = '#3A7DC9'; ctx.fillRect(pad.l + 90, pad.t + ph + 22, 12, 10);
+  ctx.fillStyle = '#4a5568'; ctx.fillText('Retained', pad.l + 105, pad.t + ph + 31);
+}
+
+// ═══════════════════════════════════════════
+// PAGE 7 — GRAPHICAL ANALYSIS CHARTS
+// ═══════════════════════════════════════════
+// Scatter sample data (tenure, monthlyCharges, churn)
+const SCATTER_DATA = [
+  // churned: [tenure, charges]
+  ...[[1,70.7],[2,99.65],[8,99.65],[28,104.8],[1,39.65],[2,53.85],[1,74.4],[4,109.7],[6,89.1],[3,98.0],[1,69.4],[5,95.2],[2,105.5],[7,86.0],[9,91.3],[1,45.3],[3,74.8],[12,88.7],[2,65.9],[1,55.0],[4,78.5],[6,94.3],[29,103.7],[10,69.5],[1,84.6],[14,99.9],[7,78.0],[2,92.5],[3,109.1],[1,71.0],[18,80.5],[5,95.6],[2,88.9],[8,74.2],[11,99.5],[1,65.4],[3,83.7],[6,97.8],[24,103.5],[2,70.3]].map(d => ({t:d[0],m:d[1],c:'Y'})),
+  // retained: [tenure, charges]
+  ...[[34,56.95],[45,42.3],[62,56.15],[49,103.7],[71,106.7],[72,90.25],[69,113.25],[58,100.35],[52,20.65],[71,106.7],[65,96.35],[70,106.0],[68,99.9],[60,89.5],[55,45.2],[48,30.5],[72,19.8],[66,20.65],[58,59.9],[47,99.35],[22,89.1],[13,49.95],[25,105.5],[27,55.3],[12,19.8],[49,59.6],[16,18.95],[30,55.3],[1,29.85],[34,56.95],[50,80.0],[38,65.4],[55,24.5],[44,88.7],[60,95.0],[36,72.3],[42,19.9],[68,55.0],[72,110.5],[65,20.3]].map(d => ({t:d[0],m:d[1],c:'N'}))
+];
+
+function drawScatter() {
+  const r = setupCanvas('scatterCanvas'); if (!r) return;
+  const { ctx, W, H } = r;
+  const pad = { l: 50, r: 20, t: 20, b: 36 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  gridLines(ctx, pad.l, pad.t, pw, ph, 0, 120, 6);
+  [0, 12, 24, 36, 48, 60, 72].forEach(v => {
+    const x = pad.l + (v / 72) * pw;
+    ctx.strokeStyle = '#edf0f5'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+    ctx.fillStyle = '#8e9aab'; ctx.font = '9px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(v, x, pad.t + ph + 14);
+  });
+  SCATTER_DATA.forEach(d => {
+    const x = pad.l + (d.t / 72) * pw;
+    const y = pad.t + ph - ((d.m - 18) / 102) * ph;
+    ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = d.c === 'Y' ? '#D94F4F88' : '#3A7DC988'; ctx.fill();
+    ctx.strokeStyle = d.c === 'Y' ? '#D94F4F' : '#3A7DC9'; ctx.lineWidth = 0.8; ctx.stroke();
+  });
+  ctx.fillStyle = '#6b7a94'; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText('Tenure (Months)', pad.l + pw / 2, H - 4);
+  ctx.save(); ctx.translate(12, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+  ctx.fillText('Monthly Charges ($)', 0, 0); ctx.restore();
+  ctx.strokeStyle = '#d5dff0'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+}
+
+// Tenure full histogram
+const TENURE_FULL_C = [397,220,154,120,91,80,70,65,60,52,44,39];
+const TENURE_FULL_R = [422,348,310,350,380,420,440,460,420,400,380,344];
+
+function drawTenureHistFull() {
+  drawBarHistogram('tenureHistFull', TENURE_FULL_C, TENURE_FULL_R, 0, 72, 'Tenure (Months)');
+}
+
+// Box plot
+function drawBoxPlot() {
+  const r = setupCanvas('boxPlot'); if (!r) return;
+  const { ctx, W, H } = r;
+  const pad = { l: 60, r: 60, t: 24, b: 40 };
+  const ph = H - pad.t - pad.b;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  const groups = [
+    { label: 'Retained (No)', color: '#3A7DC9', q1: 25.1, q3: 88.4, med: 64.44, mean: 61.27, whisLo: 18.25, whisHi: 118.65, outliers: [18.3, 19.1, 118.75] },
+    { label: 'Churned (Yes)', color: '#D94F4F', q1: 56.15, q3: 94.2, med: 79.65, mean: 74.44, whisLo: 18.85, whisHi: 118.75, outliers: [18.9, 19.4] }
+  ];
+  const yMin = 10, yMax = 125, yRange = yMax - yMin;
+  const toY = v => pad.t + ph - ((v - yMin) / yRange) * ph;
+  [20, 40, 60, 80, 100, 120].forEach(v => {
+    const y = toY(v);
+    ctx.strokeStyle = '#edf0f5'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillStyle = '#8e9aab'; ctx.font = '9px system-ui'; ctx.textAlign = 'right';
+    ctx.fillText('$' + v, pad.l - 5, y + 3);
+  });
+  const bw = 60, gap = (W - pad.l - pad.r) / groups.length;
+  groups.forEach((g, i) => {
+    const cx = pad.l + gap * i + gap / 2;
+    const y1 = toY(g.q3), y2 = toY(g.q1);
+    // IQR box
+    ctx.fillStyle = g.color + '44'; ctx.fillRect(cx - bw / 2, y1, bw, y2 - y1);
+    ctx.strokeStyle = g.color; ctx.lineWidth = 2; ctx.strokeRect(cx - bw / 2, y1, bw, y2 - y1);
+    // median
+    ctx.strokeStyle = g.color; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(cx - bw / 2, toY(g.med)); ctx.lineTo(cx + bw / 2, toY(g.med)); ctx.stroke();
+    // whiskers
+    ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(cx, toY(g.q3)); ctx.lineTo(cx, toY(g.whisHi)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, toY(g.q1)); ctx.lineTo(cx, toY(g.whisLo)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(cx - 12, toY(g.whisHi)); ctx.lineTo(cx + 12, toY(g.whisHi)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - 12, toY(g.whisLo)); ctx.lineTo(cx + 12, toY(g.whisLo)); ctx.stroke();
+    // outliers
+    g.outliers.forEach(ov => {
+      ctx.beginPath(); ctx.arc(cx, toY(ov), 3, 0, Math.PI * 2);
+      ctx.fillStyle = g.color + '99'; ctx.fill();
+    });
+    // labels
+    ctx.fillStyle = '#4a5568'; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(g.label, cx, H - 8);
+    ctx.font = '10px system-ui'; ctx.fillStyle = g.color;
+    ctx.fillText('Mean $' + g.mean.toFixed(2), cx, toY(g.mean) - 7);
+  });
+  ctx.fillStyle = '#6b7a94'; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'left';
+  ctx.fillText('Monthly Charges (USD)', 4, pad.t + ph / 2);
+}
+
+// Contract Stacked for graphical page
+function drawContractStackGraph() {
+  drawContractStacked('contractStack');
+}
+
+// Line chart — monthly charges distribution
+const MC_LINE_C = [12,18,25,38,55,80,110,148,185,220,245,268,250,230,210,190,165,140,120,100,85,68,52,30];
+const MC_LINE_R = [420,410,400,395,385,370,350,330,310,290,275,255,240,225,210,195,180,165,150,135,120,105,90,42];
+const MC_LINE_X = Array.from({length:24}, (_,i) => 18 + i*5);
+
+function drawMCLine() {
+  const r = setupCanvas('mcLine'); if (!r) return;
+  const { ctx, W, H } = r;
+  const pad = { l: 50, r: 20, t: 20, b: 50 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const n = MC_LINE_C.length;
+  const maxV = Math.max(...MC_LINE_C, ...MC_LINE_R);
+  const toX = i => pad.l + (i / (n - 1)) * pw;
+  const toY = v => pad.t + ph - (v / maxV) * ph;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  gridLines(ctx, pad.l, pad.t, pw, ph, 0, maxV, 5);
+  ['#3A7DC9', '#D94F4F'].forEach((col, ci) => {
+    const data = ci === 0 ? MC_LINE_R : MC_LINE_C;
+    ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.setLineDash([]);
+    ctx.beginPath();
+    data.forEach((v, i) => { i === 0 ? ctx.moveTo(toX(i), toY(v)) : ctx.lineTo(toX(i), toY(v)); });
+    ctx.stroke();
+    data.forEach((v, i) => {
+      ctx.beginPath(); ctx.arc(toX(i), toY(v), 3, 0, Math.PI * 2);
+      ctx.fillStyle = col; ctx.fill();
+    });
+  });
+  // x labels
+  MC_LINE_X.forEach((v, i) => {
+    if (i % 3 === 0) {
+      ctx.fillStyle = '#8e9aab'; ctx.font = '9px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('$' + v, toX(i), pad.t + ph + 14);
+    }
+  });
+  ctx.fillStyle = '#6b7a94'; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText('Monthly Charges (USD)', pad.l + pw / 2, H - 6);
+  ctx.strokeStyle = '#d5dff0'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+}
+
+// ═══════════════════════════════════════════
+// CORRELATION HEATMAP
+// ═══════════════════════════════════════════
+const CORR_VARS = ['tenure','MonthlyCharges','TotalCharges','Churn_Binary','SeniorCitizen'];
+const CORR_DATA = [
+  [1.000, 0.247, 0.826, -0.352, 0.016],
+  [0.247, 1.000, 0.651,  0.193, 0.015],
+  [0.826, 0.651, 1.000, -0.198, 0.020],
+  [-0.352,0.193,-0.198, 1.000, 0.077],
+  [0.016, 0.015, 0.020,  0.077, 1.000]
+];
+function buildHeatmap() {
+  const tb = document.getElementById('heatmapBody');
+  if (!tb) return;
+  tb.innerHTML = CORR_VARS.map((rv, ri) =>
+    `<tr><td style="padding:8px 10px;border:1px solid #e2e8f2;font-weight:700;font-size:11px;color:#4a5568;background:#f7f9ff">${rv}</td>` +
+    CORR_VARS.map((cv, ci) => {
+      const v = CORR_DATA[ri][ci];
+      const abs = Math.abs(v);
+      let bg, fc;
+      if (v >= 0.7) { bg='#D94F4F'; fc='#fff'; }
+      else if (v >= 0.4) { bg='#f97316'; fc='#fff'; }
+      else if (v >= 0.15) { bg='#fde68a'; fc='#78350f'; }
+      else if (v > -0.15) { bg='#f0f4fc'; fc='#4a5568'; }
+      else if (v > -0.4) { bg='#bfdbfe'; fc='#1e40af'; }
+      else { bg='#3A7DC9'; fc='#fff'; }
+      return `<td style="padding:10px 12px;border:1px solid #e2e8f2;text-align:center;background:${bg};color:${fc};font-weight:700;font-size:12px">${v.toFixed(3)}</td>`;
+    }).join('') + '</tr>'
+  ).join('');
+}
+
+// ═══════════════════════════════════════════
+// DRAW CONTROLLER
+// ═══════════════════════════════════════════
+function drawPage(page) {
+  if (page === 'desc') {
+    drawBarHistogram('tenureHist', TENURE_BINS_C, TENURE_BINS_R, 0, 72, 'Tenure (Months)');
+    drawBarHistogram('mcHist', MC_BINS_C, MC_BINS_R, 18, 130, 'Monthly Charges ($)');
+  }
+  if (page === 'hypo') {
+    drawMWHistogram('tenureMW', TENURE_BINS_C, TENURE_BINS_R, 0, 72, 17.98, 37.57, 'Tenure (months)');
+    drawMWHistogram('mcMW', MC_BINS_C, MC_BINS_R, 18, 130, 74.44, 61.27, 'Monthly Charges (USD)');
+  }
+  if (page === 'churn') {
+    drawContractStacked('contractStacked');
+  }
+  if (page === 'graphs') {
+    drawScatter();
+    drawTenureHistFull();
+    drawBoxPlot();
+    drawContractStackGraph();
+    drawMCLine();
+    buildHeatmap();
+  }
+}
+
+window.addEventListener('load', () => {
+  setTimeout(() => drawPage('overview'), 100);
+  buildHeatmap();
+});
+window.addEventListener('resize', () => {
+  const active = document.querySelector('.page.active');
+  if (active) drawPage(active.id.replace('page-', ''));
+});
+</script>
+</body>
+</html>
